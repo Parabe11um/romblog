@@ -77,3 +77,17 @@ it('accepts an empty search query', function () {
     $this->get('/search')
         ->assertOk();
 });
+
+it('renders the homepage with a safe search field', function ($query, string $expected) {
+    $this->get('/?' . http_build_query(['q' => $query]))
+        ->assertOk()
+        ->assertSee('name="q" value="' . e($expected) . '"', false);
+})->with([
+    'array' => [['food'], ''],
+    'nested array' => [['term' => ['food']], ''],
+    'absent' => [null, ''],
+    'over limit' => [str_repeat('я', 201), ''],
+    'at limit' => [str_repeat('я', 200), str_repeat('я', 200)],
+    'zero' => ['0', '0'],
+    'escaped text' => ['Сыр & "чай" <тест>', 'Сыр & "чай" <тест>'],
+]);
